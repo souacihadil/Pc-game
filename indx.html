@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أنقذ الحاسوب السحري! 🖥️</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --surface-0:#f0efe8;--surface-1:#f7f6f0;--surface-2:#ffffff;
+  --text-primary:#1a1a18;--text-secondary:#5a5a56;--text-muted:#9a9a94;
+  --border:rgba(0,0,0,0.1);--border-strong:rgba(0,0,0,0.16);
+  --bg-accent:#e6f1fb;--border-accent:#378add;--text-accent:#185fa5;--fill-accent:#378add;--on-accent:#fff;
+  --bg-success:#eaf3de;--border-success:#639922;--text-success:#3b6d11;--fill-success:#639922;
+  --bg-danger:#fcebeb;--border-danger:#e24b4a;--text-danger:#a32d2d;--fill-danger:#e24b4a;--on-danger:#fff;
+  --bg-warning:#faeeda;--border-warning:#ba7517;--text-warning:#854f0b;--fill-warning:#ef9f27;--on-warning:#412402;
+  --bg-pro:#eeedfe;--border-pro:#7f77dd;--text-pro:#3c3489;
+  --radius:8px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --surface-0:#111110;--surface-1:#1e1e1c;--surface-2:#2a2a28;
+    --text-primary:#f0efe8;--text-secondary:#a0a09a;--text-muted:#606060;
+    --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.14);
+    --bg-accent:#042c53;--border-accent:#378add;--text-accent:#85b7eb;
+    --bg-success:#173404;--border-success:#639922;--text-success:#97c459;
+    --bg-danger:#501313;--border-danger:#e24b4a;--text-danger:#f09595;
+    --bg-warning:#412402;--border-warning:#ba7517;--text-warning:#ef9f27;
+    --bg-pro:#26215c;--border-pro:#7f77dd;--text-pro:#afa9ec;
+  }
+}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes pop{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes starFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-70px) scale(0.3)}}
+@keyframes glow{0%,100%{opacity:0.3}50%{opacity:0.8}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+body{
+  font-family:'Segoe UI',Tahoma,sans-serif;
+  background:var(--surface-0);
+  color:var(--text-primary);
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  padding:20px 12px 40px;
+  position:relative;overflow-x:hidden;
+}
+
+.stars-bg{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.star-dot{
+  position:absolute;border-radius:50%;
+  background:var(--text-muted);
+  animation:glow 2s ease-in-out infinite;
+}
+
+#root{
+  width:100%;max-width:640px;
+  display:flex;flex-direction:column;align-items:center;
+  gap:14px;position:relative;z-index:1;
+}
+
+.hud{
+  display:flex;justify-content:space-between;align-items:center;
+  width:100%;gap:8px;
+}
+.hud-pill{
+  background:var(--surface-2);border:1px solid var(--border-strong);
+  border-radius:99px;padding:10px 20px;
+  display:flex;align-items:center;gap:8px;
+  font-size:16px;font-weight:600;
+}
+.hud-pill .big{font-size:24px;font-weight:700;color:var(--text-accent);min-width:32px;text-align:center;transition:transform 0.2s;}
+.hud-pill .big.pop-anim{transform:scale(1.5);}
+.title-badge{
+  background:var(--bg-pro);border:1px solid var(--border-pro);
+  border-radius:99px;padding:10px 22px;
+  font-size:16px;font-weight:700;color:var(--text-pro);
+  text-align:center;animation:pulse 3s ease infinite;
+}
+.progress-track{
+  width:100%;height:14px;
+  background:var(--surface-1);border:1px solid var(--border);
+  border-radius:99px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;border-radius:99px;background:var(--fill-accent);
+  width:0%;transition:width 0.6s cubic-bezier(.34,1.56,.64,1);
+}
+.robot-bubble{
+  width:100%;
+  background:var(--surface-2);border:1px solid var(--border-strong);
+  border-radius:20px;border-bottom-right-radius:4px;
+  padding:16px 18px;
+  display:flex;align-items:flex-start;gap:14px;
+}
+.robot-face{
+  font-size:42px;flex-shrink:0;
+  animation:bounce 2s ease-in-out infinite;
+  cursor:pointer;user-select:none;
+  transition:transform 0.1s;
+}
+.robot-face:active{transform:scale(0.85);}
+.robot-face:hover{animation:wiggle 0.5s ease;}
+.bubble-text{font-size:15px;line-height:1.7;color:var(--text-secondary);padding-top:6px;}
+.bubble-text strong{color:var(--text-primary);font-weight:700;}
+
+.case-wrapper{
+  width:100%;
+  background:var(--surface-1);
+  border:1px solid var(--border-strong);
+  border-radius:20px;padding:16px;
+}
+.case-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.case-label{font-size:13px;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);border-radius:99px;padding:4px 14px;}
+.lights{display:flex;gap:7px;}
+.light{width:12px;height:12px;border-radius:50%;}
+.light.r{background:#E24B4A;}.light.y{background:#EF9F27;}.light.g{background:#639922;opacity:0.3;transition:opacity 0.5s;}
+
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.slot{
+  border:2px dashed var(--border-strong);border-radius:16px;
+  min-height:100px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;padding:12px;
+  transition:all 0.2s ease;cursor:default;
+  font-size:13px;color:var(--text-muted);text-align:center;
+}
+.slot[data-piece="motherboard"]{grid-column:span 2;min-height:80px;}
+.slot .slot-icon{font-size:26px;opacity:0.4;transition:opacity 0.2s;}
+.slot .slot-hint{font-size:12px;line-height:1.5;}
+.slot.hover{border-color:var(--border-accent);background:var(--bg-accent);color:var(--text-accent);transform:scale(1.02);}
+.slot.hover .slot-icon{opacity:1;}
+.slot.wrong{border-color:var(--border-danger);background:var(--bg-danger);animation:wiggle 0.4s ease;}
+.slot.placed{border:2px solid var(--border-success);background:var(--bg-success);animation:pop 0.4s cubic-bezier(.34,1.56,.64,1);}
+.placed-content{display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop 0.4s cubic-bezier(.34,1.56,.64,1);}
+.placed-icon{font-size:32px;}
+.placed-name{font-size:13px;font-weight:700;color:var(--text-success);}
+.placed-fun{font-size:11px;color:var(--text-success);opacity:0.8;text-align:center;line-height:1.4;}
+
+.inventory-wrap{
+  width:100%;
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:20px;padding:16px;
+}
+.inv-label{
+  font-size:13px;color:var(--text-muted);text-align:center;
+  margin-bottom:14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.inv-label::before,.inv-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.pieces-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}
+.piece{
+  background:var(--surface-1);border:1.5px solid var(--border-strong);
+  border-radius:16px;padding:14px 12px;
+  cursor:grab;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  width:112px;font-size:13px;font-weight:600;color:var(--text-secondary);
+  user-select:none;transition:transform 0.15s,border-color 0.15s,color 0.15s;text-align:center;
+}
+.piece:hover{border-color:var(--border-accent);color:var(--text-accent);transform:translateY(-6px) scale(1.04);}
+.piece:active{cursor:grabbing;transform:scale(0.95);}
+.piece.dragging{opacity:0.3;transform:scale(0.92);}
+.piece.gone{display:none;}
+.piece-big{font-size:34px;animation:bounce 2.5s ease-in-out infinite;}
+.piece:hover .piece-big{animation:wiggle 0.5s ease infinite;}
+.piece-tip{font-size:10px;color:var(--text-muted);margin-top:2px;}
+
+.hint-btn{
+  background:var(--bg-warning);border:1px solid var(--border-warning);
+  color:var(--text-warning);border-radius:99px;
+  padding:10px 24px;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all 0.15s;
+  display:flex;align-items:center;gap:8px;font-family:inherit;
+}
+.hint-btn:hover{background:var(--fill-warning);color:var(--on-warning);transform:scale(1.04);}
+.hint-btn:active{transform:scale(0.96);}
+
+.toast-wrap{width:100%;display:flex;justify-content:center;min-height:42px;}
+.toast{
+  padding:10px 26px;border-radius:99px;font-size:14px;font-weight:700;
+  opacity:0;transform:translateY(8px);
+  transition:opacity 0.25s,transform 0.25s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.ok{background:var(--bg-success);color:var(--text-success);border:1px solid var(--border-success);}
+.toast.err{background:var(--bg-danger);color:var(--text-danger);border:1px solid var(--border-danger);}
+
+.floating-star{
+  position:fixed;pointer-events:none;font-size:24px;
+  animation:starFloat 1.1s ease forwards;z-index:999;
+}
+
+.win-screen{
+  display:none;width:100%;
+  background:var(--surface-2);border:2px solid var(--border-accent);
+  border-radius:24px;padding:36px 24px;
+  flex-direction:column;align-items:center;gap:18px;text-align:center;
+  animation:pop 0.5s cubic-bezier(.34,1.56,.64,1);
+}
+.win-screen.show{display:flex;}
+.win-big{font-size:64px;}
+.win-title{font-size:26px;font-weight:800;color:var(--text-primary);}
+.win-sub{font-size:15px;color:var(--text-secondary);line-height:1.7;max-width:360px;}
+.win-score{font-size:42px;font-weight:800;color:var(--text-accent);}
+.badges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.badge{
+  background:var(--bg-pro);color:var(--text-pro);
+  border:1px solid var(--border-pro);
+  border-radius:99px;padding:6px 16px;font-size:13px;font-weight:700;
+}
+.restart-btn{
+  background:var(--fill-accent);color:var(--on-accent);
+  border:none;border-radius:99px;padding:14px 36px;
+  font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;
+  transition:all 0.15s;
+}
+.restart-btn:hover{opacity:0.88;transform:scale(1.04);}
+.restart-btn:active{transform:scale(0.96);}
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="stars-bg"></div>
+
+<div id="root">
+  <div class="hud">
+    <div class="hud-pill">⭐ <span class="big" id="score">0</span></div>
+    <div class="title-badge">🖥️ أنقذ الحاسوب!</div>
+    <div class="hud-pill">🧩 <span class="big" id="rem">5</span></div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+
+  <div class="robot-bubble">
+    <div class="robot-face" id="robo" title="انقر عليّ!">🤖</div>
+    <div class="bubble-text" id="msg">مرحباً يا بطل! 👋 أنا <strong>روبو</strong>، مساعدك الذكي! الحاسوب السحري تعطّل وتناثرت قطعه. <strong>اسحب كل قطعة</strong> إلى مكانها الصحيح في الصندوق لتنقذه!</div>
+  </div>
+
+  <div class="case-wrapper" id="case"
+    ondragover="event.preventDefault()"
+    ondragenter="dzEnter(event)"
+    ondragleave="dzLeave(event)"
+    ondrop="dzDrop(event)">
+    <div class="case-top">
+      <div class="case-label">🖥️ صندوق الحاسوب</div>
+      <div class="lights">
+        <div class="light r"></div>
+        <div class="light y"></div>
+        <div class="light g" id="glight"></div>
+      </div>
+    </div>
+    <div class="slots">
+      <div class="slot" data-piece="cpu">
+        <span class="slot-icon">🧠</span>
+        <span class="slot-hint">مكان المعالج<br>CPU</span>
+      </div>
+      <div class="slot" data-piece="power">
+        <span class="slot-icon">🔌</span>
+        <span class="slot-hint">مكان مزود الطاقة<br>Power Supply</span>
+      </div>
+      <div class="slot" data-piece="ram">
+        <span class="slot-icon">⚡</span>
+        <span class="slot-hint">مكان الذاكرة<br>RAM</span>
+      </div>
+      <div class="slot" data-piece="hdd">
+        <span class="slot-icon">💾</span>
+        <span class="slot-hint">مكان القرص<br>Hard Disk</span>
+      </div>
+      <div class="slot" data-piece="motherboard">
+        <span class="slot-icon">📟</span>
+        <span class="slot-hint">مكان اللوحة الأم — Motherboard</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+  <div class="inventory-wrap">
+    <div class="inv-label">القطع المتاحة — اسحب كل واحدة لمكانها</div>
+    <div class="pieces-row">
+      <div class="piece" draggable="true" id="pc-cpu" data-id="cpu" ondragstart="ds(event)" ondragend="de(event)">
+        <span class="piece-big">🧠</span>
+        <span>المعالج CPU</span>
+        <span class="piece-tip">عقل الحاسوب</span>
+      </div>
+      <div class="piece" draggable="true" id="pc-ram" data-id="ram" ondragstart="ds(event)" ondragend="de(event)">
+        <span class="piece-big">⚡</span>
+        <span>الذاكرة RAM</span>
+        <span class="piece-tip">التذكر السريع</span>
+      </div>
+      <div class="piece" draggable="true" id="pc-hdd" data-id="hdd" ondragstart="ds(event)" ondragend="de(event)">
+        <span class="piece-big">💾</span>
+        <span>القرص الصلب</span>
+        <span class="piece-tip">يحفظ الملفات</span>
+      </div>
+      <div class="piece" draggable="true" id="pc-motherboard" data-id="motherboard" ondragstart="ds(event)" ondragend="de(event)">
+        <span class="piece-big">📟</span>
+        <span>اللوحة الأم</span>
+        <span class="piece-tip">تربط كل شيء</span>
+      </div>
+      <div class="piece" draggable="true" id="pc-power" data-id="power" ondragstart="ds(event)" ondragend="de(event)">
+        <span class="piece-big">🔌</span>
+        <span>مزود الطاقة</span>
+        <span class="piece-tip">يشغّل الحاسوب</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="hint-btn" onclick="giveHint()">💡 تلميح!</button>
+
+  <div class="win-screen" id="win">
+    <div class="win-big">🎉</div>
+    <div class="win-title">رائع! لقد أنقذت الحاسوب!</div>
+    <div class="win-sub">أنت بطل تقني حقيقي! ركّبت كل القطع بنجاح وأعدت الحاسوب السحري للحياة!</div>
+    <div class="win-score" id="win-pts">50 ⭐</div>
+    <div class="badges" id="badges"></div>
+    <button class="restart-btn" onclick="restart()">🔄 العب مرة أخرى</button>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  cpu:{icon:'🧠',name:'المعالج CPU',fun:'يفكّر بسرعة البرق!',msg:'ممتاز! 🧠 المعالج هو <strong>عقل الحاسوب</strong> — بدونه لا يستطيع أن يفعل أي شيء!'},
+  ram:{icon:'⚡',name:'الذاكرة RAM',fun:'تتذكر كل شيء بسرعة!',msg:'أحسنت! ⚡ الذاكرة RAM مثل <strong>ورقة الملاحظات</strong> — تحفظ ما يستخدمه الحاسوب الآن!'},
+  hdd:{icon:'💾',name:'القرص الصلب',fun:'يحفظ كل ألعابك!',msg:'رائع! 💾 القرص الصلب مثل <strong>الدولاب الكبير</strong> — يخزن كل الملفات والألعاب!'},
+  motherboard:{icon:'📟',name:'اللوحة الأم',fun:'تجمع الأسرة كلها!',msg:'بطولي! 📟 اللوحة الأم مثل <strong>المدينة</strong> — تربط كل القطع ببعضها!'},
+  power:{icon:'🔌',name:'مزود الطاقة',fun:'ينبض بالكهرباء!',msg:'عظيم! 🔌 مزود الطاقة مثل <strong>القلب</strong> — يضخّ الطاقة في كل القطع!'}
+};
+
+const WRONGS = [
+  'هذه القطعة لها مكان آخر! ابحث عن مكانها الصحيح 🔍',
+  'تقريباً! كل قطعة لها منزل خاص بها 🏠',
+  'جرّب مكاناً آخر، أنت ذكي وستجده! 💪',
+  'لا تستسلم! انظر للأيقونة في المكان 👀'
+];
+
+const HINTS = {
+  cpu:'المعالج يذهب للمكان الذي فيه رمز الدماغ 🧠 — في الزاوية العلوية اليسرى!',
+  ram:'الذاكرة تذهب للمكان الذي فيه رمز البرق ⚡ — في الزاوية العلوية اليمنى!',
+  hdd:'القرص الصلب يذهب للمكان الذي فيه رمز القرص 💾 — في الزاوية السفلية اليسرى!',
+  motherboard:'اللوحة الأم تحتاج <strong>المكان الكبير</strong> في الأسفل لأنها أكبر قطعة! 📟',
+  power:'مزود الطاقة يذهب للمكان الذي فيه الرمز 🔌 — في الزاوية السفلية اليمنى!'
+};
+
+let score=0,rem=5,dragId=null,placed=new Set(),hintUsed=0,wrongCount=0;
+
+(function buildStars(){
+  const bg=document.getElementById('stars-bg');
+  for(let i=0;i<25;i++){
+    const d=document.createElement('div');d.className='star-dot';
+    const sz=2+Math.random()*3;
+    d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-delay:${Math.random()*3}s;animation-duration:${1.5+Math.random()*2}s;`;
+    bg.appendChild(d);
+  }
+})();
+
+document.getElementById('robo').addEventListener('click',()=>{
+  const q=['أنا روبو، أذكى روبوت في الكون! 🤖✨','هيا بنا! الحاسوب ينتظرنا! 🖥️','أنت بطل! أنا متأكد! 💪','اسحب القطع بثقة! 🎯','يلا يلا! نقدر نسوّيها! 🚀'];
+  setMsg(q[Math.floor(Math.random()*q.length)]);
+});
+
+function ds(e){dragId=e.currentTarget.dataset.id;e.currentTarget.classList.add('dragging');e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move';}
+function de(e){e.currentTarget.classList.remove('dragging');}
+function getSlot(e){return e.target.closest('.slot');}
+function dzEnter(e){const s=getSlot(e);if(s&&!s.classList.contains('placed'))s.classList.add('hover');}
+function dzLeave(e){const s=getSlot(e);if(s)s.classList.remove('hover');}
+
+function dzDrop(e){
+  e.preventDefault();
+  const id=e.dataTransfer.getData('text/plain')||dragId;
+  const slot=getSlot(e);
+  if(!slot||slot.classList.contains('placed'))return;
+  slot.classList.remove('hover');
+  const target=slot.dataset.piece;
+  if(id===target){
+    const d=DATA[id];
+    slot.classList.add('placed');
+    slot.innerHTML=`<div class="placed-content"><span class="placed-icon">${d.icon}</span><span class="placed-name">${d.name}</span><span class="placed-fun">${d.fun}</span></div>`;
+    document.getElementById('pc-'+id).classList.add('gone');
+    placed.add(id);
+    score+=10;rem--;
+    const sc=document.getElementById('score');
+    sc.textContent=score;sc.classList.add('pop-anim');
+    setTimeout(()=>sc.classList.remove('pop-anim'),300);
+    document.getElementById('rem').textContent=rem;
+    document.getElementById('prog').style.width=(placed.size/5*100)+'%';
+    if(placed.size===5)document.getElementById('glight').style.opacity='1';
+    setMsg(d.msg);
+    showToast('أحسنت! +10 نقاط ⭐',false);
+    spawnStars(e.clientX,e.clientY);
+    if(rem===0)setTimeout(showWin,800);
+  } else {
+    wrongCount++;
+    slot.classList.add('wrong');
+    setTimeout(()=>slot.classList.remove('wrong'),500);
+    setMsg(WRONGS[Math.floor(Math.random()*WRONGS.length)]);
+    showToast('ليس هنا! جرّب مكاناً آخر ❌',true);
+  }
+}
+
+function spawnStars(x,y){
+  const e=['⭐','✨','🌟','💫','🎉'];
+  for(let i=0;i<6;i++){
+    const s=document.createElement('div');s.className='floating-star';
+    s.textContent=e[Math.floor(Math.random()*e.length)];
+    s.style.left=(x+Math.random()*60-30)+'px';
+    s.style.top=(y+Math.random()*40-20)+'px';
+    s.style.animationDelay=(Math.random()*0.3)+'s';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1400);
+  }
+}
+
+function setMsg(html){
+  const el=document.getElementById('msg');
+  el.style.opacity='0';
+  setTimeout(()=>{el.innerHTML=html;el.style.opacity='1';},200);
+  el.style.transition='opacity 0.2s';
+}
+
+let toastTimer;
+function showToast(txt,err){
+  const t=document.getElementById('toast');
+  t.textContent=txt;t.className='toast '+(err?'err':'ok');
+  t.classList.add('show');clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function giveHint(){
+  hintUsed++;
+  const left=Object.keys(DATA).filter(k=>!placed.has(k));
+  if(!left.length){setMsg('ركّبت كل القطع بالفعل! أنت بطل! 🏆');return;}
+  const pick=left[Math.floor(Math.random()*left.length)];
+  setMsg('💡 تلميح: '+HINTS[pick]);
+  if(hintUsed>=3)score=Math.max(0,score-5),document.getElementById('score').textContent=score;
+}
+
+function showWin(){
+  document.getElementById('win').classList.add('show');
+  document.getElementById('win-pts').textContent=score+' ⭐';
+  const b=document.getElementById('badges');b.innerHTML='';
+  const earned=[];
+  if(wrongCount===0)earned.push('بدون أخطاء 🏅');
+  if(hintUsed===0)earned.push('بدون تلميحات 🧠');
+  if(score>=50)earned.push('نقاط كاملة ⭐');
+  earned.push('بطل تقني 🤖');
+  earned.forEach(t=>{const d=document.createElement('div');d.className='badge';d.textContent=t;b.appendChild(d);});
+  for(let i=0;i<15;i++)setTimeout(()=>spawnStars(100+Math.random()*440,200+Math.random()*300),i*100);
+}
+
+function restart(){
+  score=0;rem=5;placed.clear();dragId=null;hintUsed=0;wrongCount=0;
+  document.getElementById('score').textContent=0;
+  document.getElementById('rem').textContent=5;
+  document.getElementById('prog').style.width='0%';
+  document.getElementById('glight').style.opacity='0.3';
+  document.getElementById('win').classList.remove('show');
+  setMsg('هيا من جديد! 🚀 أنت تعرف كيف تفعلها الآن — هل تستطيع تحقيق نقاط كاملة بدون تلميحات؟');
+  document.querySelectorAll('.slot').forEach(sl=>{
+    const id=sl.dataset.piece;
+    const icons={cpu:'🧠',ram:'⚡',hdd:'💾',motherboard:'📟',power:'🔌'};
+    const hints={cpu:'مكان المعالج<br>CPU',ram:'مكان الذاكرة<br>RAM',hdd:'مكان القرص<br>Hard Disk',motherboard:'مكان اللوحة الأم — Motherboard',power:'مكان مزود الطاقة<br>Power Supply'};
+    sl.className='slot';
+    sl.innerHTML=`<span class="slot-icon">${icons[id]}</span><span class="slot-hint">${hints[id]}</span>`;
+  });
+  document.querySelectorAll('.piece').forEach(p=>p.classList.remove('gone'));
+}
+</script>
+</body>
+</html>
